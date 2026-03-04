@@ -315,6 +315,7 @@ Func _CheckForUpdates()
     $resp = $http.ResponseText
     Local $tagMatch = StringRegExp($resp, '"tag_name"\s*:\s*"([^"]+)"', 1)
     Local $urlMatch = StringRegExp($resp, '"html_url"\s*:\s*"([^"]+)"', 1)
+    Local $assetMatch = StringRegExp($resp, '"browser_download_url"\s*:\s*"([^"]+)"', 3)
     Local $tag = "", $html = ""
     If IsArray($tagMatch) And UBound($tagMatch) > 0 Then $tag = $tagMatch[0]
     If IsArray($urlMatch) And UBound($urlMatch) > 0 Then $html = $urlMatch[0]
@@ -325,13 +326,39 @@ Func _CheckForUpdates()
     Local $current = _CurrentVersionTag()
     Local $cmp = _VersionCompare($tag, $current)
     If $cmp = 1 Then
-        Local $ans = MsgBox(36, "Atualização disponível", "Nova versão: " & $tag & @CRLF & "Versão atual: " & $current & @CRLF & "Abrir a página de download?")
+        Local $msg = "Nova versão: " & $tag & @CRLF & "Versão atual: " & $current & @CRLF & @CRLF & "Atualizar agora?"
+        Local $ans = MsgBox(36, "Atualizações", $msg)
         If $ans = 6 Then
-            If $html = "" Then $html = "https://github.com/" & $gGithubRepo & "/releases/latest"
-            ShellExecute($html)
+            Local $dl = ""
+            If IsArray($assetMatch) And UBound($assetMatch) > 0 Then $dl = $assetMatch[0]
+            If $dl = "" Then
+                If $html = "" Then $html = "https://github.com/" & $gGithubRepo & "/releases/latest"
+                ShellExecute($html)
+                Return
+            EndIf
+            Local $name = StringRegExpReplace($dl, ".*\/", "")
+            If $name = "" Then $name = "update-" & $tag & ".exe"
+            Local $dest = @TempDir & "\" & $name
+            InetGet($dl, $dest, 1, 0)
+            If FileExists($dest) Then ShellExecute($dest)
         EndIf
     Else
-        ; Sem atualização: não mostrar mensagem, apenas sair
+        Local $msgOk = "Você já está na versão mais recente (" & $current & ")." & @CRLF & @CRLF & "Atualizar mesmo assim?"
+        Local $ansOk = MsgBox(36, "Atualizações", $msgOk)
+        If $ansOk = 6 Then
+            Local $dl2 = ""
+            If IsArray($assetMatch) And UBound($assetMatch) > 0 Then $dl2 = $assetMatch[0]
+            If $dl2 = "" Then
+                If $html = "" Then $html = "https://github.com/" & $gGithubRepo & "/releases/latest"
+                ShellExecute($html)
+                Return
+            EndIf
+            Local $name2 = StringRegExpReplace($dl2, ".*\/", "")
+            If $name2 = "" Then $name2 = "update-" & $tag & ".exe"
+            Local $dest2 = @TempDir & "\" & $name2
+            InetGet($dl2, $dest2, 1, 0)
+            If FileExists($dest2) Then ShellExecute($dest2)
+        EndIf
     EndIf
 EndFunc
 
@@ -948,6 +975,10 @@ Global $gAboutBullet3 = "Desenvolvido por: Rick Leles / RL STUDIO"
 Global $gAboutVersion = "v1.0.3 • ALPHA"
 Global $gAboutCopyright = "© 2025 - 2026 RL STUDIO — Todos os direitos reservados"
 Global $gGithubRepo = "fleles324/recibo-inteligente"
+
+Local $baseDir = @ScriptDir
+_EnsureDir($baseDir & "\configurações")
+_EnsureDir($baseDir & "\recibos gerados")
 
 Local $w = 680
 Local $h = 470
