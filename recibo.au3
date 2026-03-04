@@ -585,6 +585,15 @@ Func _JsonGet($json, $key)
     Return $m[0]
 EndFunc
 
+Func _Utf8RepairIfNeeded($s)
+    If StringRegExp($s, "[ÃÂâï]") Then
+        Local $b = StringToBinary($s, 1)
+        Local $t = BinaryToString($b, 4)
+        Return $t
+    EndIf
+    Return $s
+EndFunc
+
 Func _ViaCEPFetch($cep)
     Local $digits = StringRegExpReplace($cep, "[^\d]", "")
     If StringLen($digits) <> 8 Then Return SetError(1, 0, 0)
@@ -598,6 +607,11 @@ Func _ViaCEPFetch($cep)
     Local $uf = _JsonGet($json, "uf")
     Local $cepMask = _JsonGet($json, "cep")
     Local $complemento = _JsonGet($json, "complemento")
+    $logradouro = _Utf8RepairIfNeeded($logradouro)
+    $bairro = _Utf8RepairIfNeeded($bairro)
+    $localidade = _Utf8RepairIfNeeded($localidade)
+    $uf = _Utf8RepairIfNeeded($uf)
+    $complemento = _Utf8RepairIfNeeded($complemento)
     Local $addr = ""
     If $logradouro <> "" Then $addr = $logradouro
     If $complemento <> "" Then
@@ -644,7 +658,7 @@ Func _FetchCNPJNome($cnpj)
     If $nome = "" Then $nome = _JsonGet($json, "nome_fantasia")
     If $nome = "" Then $nome = _JsonGet($json, "nome")
     If $nome = "" Then Return SetError(4, 0, "")
-    Return $nome
+    Return _Utf8RepairIfNeeded($nome)
 EndFunc
 
 Func _ShowSplashAscii()
@@ -724,10 +738,10 @@ Func _LoadConfig()
         FileWrite($f, "")
     EndIf
     Local $cfg[8]
-    $cfg[0] = IniRead($f, "empresa", "nome", "Minha Empresa LTDA")
-    $cfg[1] = IniRead($f, "empresa", "doc", "")
-    $cfg[2] = IniRead($f, "empresa", "endereco", "")
-    $cfg[3] = IniRead($f, "empresa", "cidade_uf", "")
+    $cfg[0] = _Utf8RepairIfNeeded(IniRead($f, "empresa", "nome", "Minha Empresa LTDA"))
+    $cfg[1] = _Utf8RepairIfNeeded(IniRead($f, "empresa", "doc", ""))
+    $cfg[2] = _Utf8RepairIfNeeded(IniRead($f, "empresa", "endereco", ""))
+    $cfg[3] = _Utf8RepairIfNeeded(IniRead($f, "empresa", "cidade_uf", ""))
     $cfg[4] = IniRead($f, "app", "recibos_dir", @ScriptDir & "\recibos gerados")
     $cfg[5] = IniRead($f, "app", "logo_path", "")
     $cfg[6] = Number(IniRead($f, "app", "watermark_default", "0"))
