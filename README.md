@@ -2,7 +2,7 @@
 
 <p align="center">
   <img src="https://img.shields.io/badge/Status-Ativo-brightgreen" alt="Status">
-  <img src="https://img.shields.io/badge/Versão-1.0.7-blue" alt="Versão">
+  <img src="https://img.shields.io/badge/Versão-1.0.8-blue" alt="Versão">
   <img src="https://img.shields.io/badge/Licença-Gratuito-orange" alt="Licença">
 </p>
 
